@@ -122,7 +122,7 @@ export const Landing = () => {
 
             {/* GREEN FLOW CARD */}
             <Link
-              to="/island_5#flow"
+              to="/island_6#flow"
               className="group relative h-[180px] sm:h-[220px] shrink-0 bg-[#35fe5d] rounded-[24px] sm:rounded-[32px] p-4 sm:p-6 overflow-hidden transition-transform duration-500 hover:scale-[0.98] border border-white/5 flex flex-col items-center justify-center landing-fade-target"
             >
               {/* Top Right Stars */}
@@ -276,7 +276,7 @@ export const Landing = () => {
 
               {/* MAIN CREATIVITY POSTER */}
               <Link
-                to="/island_5"
+                to="/island_6"
                 className="creativity-poster origin-center group relative flex w-full h-full items-center justify-end pr-[2%] lg:pr-[5%] bg-[#050508] rounded-[24px] sm:rounded-[28px] overflow-hidden shadow-2xl border-2 border-[#1b6bff]/80 z-20 cursor-pointer"
               >
 
