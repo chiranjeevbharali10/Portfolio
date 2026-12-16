@@ -28,9 +28,9 @@ const RetroButton = ({ onClick, primary, children }: { onClick: () => void; prim
   </button>
 );
 
-export const SkillsShooter = () => {
+export const SkillsShooter = ({ staticOnly = false }: { staticOnly?: boolean }) => {
   const { status, wave, destroyed, lastHit, skipped } = useGame();
-  const isWon = status === "won";
+  const isWon = staticOnly || status === "won";
   const sectionRef = useRef<HTMLElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export const SkillsShooter = () => {
   }, []);
 
   // Lock page scroll while a game is running or paused
-  const locked = status === "playing" || status === "paused";
+  const locked = !staticOnly && (status === "playing" || status === "paused");
   useEffect(() => {
     if (!locked) return;
     // Center the TV, then freeze the page (force lets the scroll run while stopped).
@@ -183,7 +183,7 @@ export const SkillsShooter = () => {
       {isWon ? (
         <div className="w-full max-w-5xl flex flex-col items-center">
           <p className="font-minecraft text-xs uppercase tracking-[0.3em] text-[#35fe5d] mb-3">
-            {skipped ? "Skills" : "Mission complete"}
+            {skipped || staticOnly ? "Skills" : "Mission complete"}
           </p>
           <h3 className="font-instrument text-4xl sm:text-6xl text-primary mb-12 text-center">The full arsenal</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
@@ -203,11 +203,11 @@ export const SkillsShooter = () => {
               </div>
             ))}
           </div>
-          <div className="mt-12">
+          {!staticOnly && <div className="mt-12">
             <RetroButton primary onClick={game.start}>
               {skipped ? "▶ Play the space game" : "▶ Play again"}
             </RetroButton>
-          </div>
+          </div>}
         </div>
       ) : (
         <div className="flex flex-col items-center">

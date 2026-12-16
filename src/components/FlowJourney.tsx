@@ -39,7 +39,7 @@ const smooth01 = (x: number) => {
   return c * c * (3 - 2 * c);
 };
 
-export const FlowJourney = () => {
+export const FlowJourney = ({ render3D = true }: { render3D?: boolean }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
   const gradientRef = useRef<HTMLDivElement>(null);
@@ -369,10 +369,10 @@ export const FlowJourney = () => {
           </div>
 
           {/* Roadside scenery (trees, houses, city, lake) that pops up as the car approaches - z-15 (above road, below text) */}
-          <RoadsideScenery pathRef={pathRef} controllerRef={sceneryRef} getProgress={getProgress} />
+          {render3D && <RoadsideScenery pathRef={pathRef} controllerRef={sceneryRef} getProgress={getProgress} />}
 
           {/* HTML Car Mover - z-index 30 (Above SVG road) */}
-          <div className="absolute inset-0 w-full h-full max-w-[1400px] mx-auto pointer-events-none z-30">
+          <div hidden={!render3D} className="absolute inset-0 w-full h-full max-w-[1400px] mx-auto pointer-events-none z-30">
             <div 
               ref={carMoverRef} 
               className="absolute w-[300px] h-[300px] max-md:w-[170px] max-md:h-[170px] pointer-events-none"
@@ -404,7 +404,7 @@ export const FlowJourney = () => {
               </div>
               </div>
               <div className="relative w-full h-full">
-                <FlowCar />
+                {render3D && <FlowCar />}
               </div>
             </div>
           </div>
