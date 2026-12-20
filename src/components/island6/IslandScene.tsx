@@ -218,7 +218,7 @@ const orbit = new THREE.CatmullRomCurve3([
   34, 37, 43, 56, 80, 129, 187, 257, 358, 382, 387,
 ].map((angle, i) => new THREE.Vector3(i, angle, 0)), false, 'catmullrom')
 
-type JourneyProps = { progress: RefObject<number>, handoff: Handoff, active: boolean }
+type JourneyProps = { progress: RefObject<number>, handoff: Handoff, active: boolean, onReady: () => void }
 
 // Place the smaller islands at different depths along the view rays so the
 // foreground can pass in front of them without obscuring the portfolio copy.
@@ -263,7 +263,7 @@ function OuterIsland({ index, night, progress }: {
   )
 }
 
-function World({ progress, handoff }: Omit<JourneyProps, 'active'>) {
+function World({ progress, handoff, onReady }: Omit<JourneyProps, 'active'>) {
   const { camera, size, setDpr } = useThree()
   const landscape = useRef<THREE.Group>(null)
   const island = useMemo(() => {
@@ -293,6 +293,7 @@ function World({ progress, handoff }: Omit<JourneyProps, 'active'>) {
   }, [])
 
   useFrame(({ viewport }, dt) => {
+    if (time.current === 0) onReady()
     time.current += Math.min(.066, dt)
     const t = time.current
     const p = progress.current
@@ -358,12 +359,12 @@ function World({ progress, handoff }: Omit<JourneyProps, 'active'>) {
   )
 }
 
-export function IslandScene({ progress, active, handoff }: JourneyProps) {
+export function IslandScene({ active, ...world }: JourneyProps) {
   return (
     <Canvas flat camera={{ position: [0, 8, 24], near: .1, far: 60 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       dpr={[1, 1.5]} shadows="percentage" frameloop={active ? 'always' : 'never'}>
-      <World progress={progress} handoff={handoff} />
+      <World {...world} />
     </Canvas>
   )
 }

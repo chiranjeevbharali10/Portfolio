@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { FloatingObjects } from "./components/FloatingObjects";
 import { CustomCursor } from "./components/CustomCursor";
 import { CinematicBackground } from "./components/CinematicBackground";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { setAppLoaded } from "./utils/loadingState";
 
 // Pages
 import { Landing } from "./pages/Landing";
@@ -19,6 +20,21 @@ const Projects = lazy(() => loadProjects().then((m) => ({ default: m.Projects })
 const Relax = lazy(() => loadRelax().then((m) => ({ default: m.Relax })));
 const IslandJourney5Page = lazy(() => import("./pages/IslandJourney5Page").then((m) => ({ default: m.IslandJourney5Page })));
 const Island6Page = lazy(() => import("./pages/Island6Page").then((m) => ({ default: m.Island6Page })));
+
+function Island6Route() {
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+
+  // Keep the same loader mounted through both the route download and scene setup.
+  return (
+    <>
+      <LoadingScreen pending={!ready} />
+      <Suspense fallback={null}>
+        <Island6Page onReady={onReady} />
+      </Suspense>
+    </>
+  );
+}
 
 function App() {
   const location = useLocation();
@@ -36,7 +52,7 @@ function App() {
       <Routes>
         <Route path="/playground/globe" element={<ThreeTestPage />} />
         {isIsland5 && <Route path="/island_5" element={<IslandJourney5Page />} />}
-        {isIsland6 && <Route path="/island_6" element={<Island6Page />} />}
+        {isIsland6 && <Route path="/island_6" element={<Island6Route />} />}
       </Routes>
       </Suspense>
     );
@@ -44,7 +60,7 @@ function App() {
 
   return (
     <main className="relative w-full min-h-screen bg-transparent selection:bg-accent selection:text-black">
-      <LoadingScreen />
+      <LoadingScreen onComplete={setAppLoaded} />
       {!isCreative && !isRelax && !isProjects && <CustomCursor />}
       <CinematicBackground />
       {!isLanding && !isRelax && !isProjects && <FloatingObjects />}

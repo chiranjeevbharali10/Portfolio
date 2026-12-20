@@ -59,7 +59,7 @@ function JourneyTransition({ fallback }: { fallback: boolean }) {
   )
 }
 
-export function Island6Page() {
+export function Island6Page({ onReady }: { onReady: () => void }) {
   const section = useRef<HTMLElement>(null)
   const progress = useRef(0)
   const handoff = useRef({ fade: 0, center: 0, shrink: 0 })
@@ -67,6 +67,17 @@ export function Island6Page() {
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [active, setActive] = useState(true)
   const fallback = !webGL || reduced
+
+  useEffect(() => {
+    // The poster and deep links below the island don't need a WebGL frame.
+    if (fallback || !active) {
+      onReady()
+      return
+    }
+    // Don't block navigation if the device stalls while initializing WebGL.
+    const timeout = window.setTimeout(onReady, 2500)
+    return () => window.clearTimeout(timeout)
+  }, [active, fallback, onReady])
 
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -163,7 +174,7 @@ export function Island6Page() {
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             {fallback
               ? <div className="i6-interface absolute inset-0"><img className="i6-poster" alt="" src="/Island_frontPage.webp" /></div>
-              : <IslandScene progress={progress} active={active} handoff={handoff} />}
+              : <IslandScene progress={progress} active={active} handoff={handoff} onReady={onReady} />}
           </div>
           <div className="i6-interface absolute inset-0"><Overlay /></div>
           <JourneyTransition fallback={fallback} />

@@ -1,7 +1,7 @@
 """One-time asset optimizer: writes compressed copies next to the originals in public/.
 
 Usage: python scripts/optimize-assets.py
-Needs: Pillow, fonttools + brotli (for woff2), ffmpeg on PATH (for the loader video).
+Needs: Pillow, fonttools + brotli (for woff2), ffmpeg on PATH (for the tea animation).
 """
 import base64
 import io
@@ -72,18 +72,16 @@ def optimize_fonts() -> None:
         print(f"{name}: {kb(src)} -> {out.name} {kb(out)}")
 
 
-def optimize_loader_video() -> None:
+def optimize_loader() -> None:
     src = PUBLIC / "Video Project 1.mp4"
-    # Shown at most 14rem (224px) wide, so 448px covers 2x displays. No audio (it's muted).
-    scale = ["-vf", "scale=448:448", "-an"]
-    outs = {
-        "loader.mp4": ["-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
-        "loader.webm": ["-c:v", "libvpx-vp9", "-crf", "40", "-b:v", "0", "-row-mt", "1"],
-    }
-    for name, codec in outs.items():
-        out = PUBLIC / name
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), *scale, *codec, str(out)], check=True)
-        print(f"{src.name}: {kb(src)} -> {name} {kb(out)}")
+    # Start just before the sip and loop the gesture without requiring video autoplay.
+    out = PUBLIC / "loader.webp"
+    subprocess.run([
+        "ffmpeg", "-y", "-v", "error", "-ss", "2.8", "-t", "4.2", "-i", str(src),
+        "-vf", "setpts=PTS/2,fps=15,scale=352:352:flags=lanczos", "-an",
+        "-c:v", "libwebp_anim", "-quality", "76", "-loop", "0", str(out),
+    ], check=True)
+    print(f"{src.name}: {kb(src)} -> {out.name} {kb(out)}")
     poster = PUBLIC / "loader-poster.webp"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-frames:v", "1", "-vf", "scale=448:448", "-c:v", "libwebp", "-quality", "75", str(poster)], check=True)
     print(f"poster -> {poster.name} {kb(poster)}")
@@ -92,4 +90,4 @@ def optimize_loader_video() -> None:
 if __name__ == "__main__":
     optimize_images()
     optimize_fonts()
-    optimize_loader_video()
+    optimize_loader()
