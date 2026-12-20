@@ -5,9 +5,10 @@ import { FlowJourney } from '../FlowJourney'
 import { SkillsShooter } from '../skills-shooter/SkillsShooter'
 import { ProjectsInvite } from '../ProjectsInvite'
 import { RelaxInvite } from '../RelaxInvite'
+import { AsciiShore } from './shore/AsciiShore'
 import { lenis } from '../../utils/smoothScroll'
 
-export default function PortfolioSections({ webGL }: { webGL: boolean }) {
+export default function PortfolioSections({ webGL, reduced }: { webGL: boolean, reduced: boolean }) {
   const flow = useRef<HTMLDivElement>(null)
   const [nearRoad, setNearRoad] = useState(false)
   const { hash, key } = useLocation()
@@ -42,6 +43,7 @@ export default function PortfolioSections({ webGL }: { webGL: boolean }) {
         <ProjectsInvite />
         <RelaxInvite />
       </div>
+      <AsciiShore reduced={reduced} />
     </>
   )
 }

@@ -3,6 +3,19 @@
   color: #100d12;
   --gutter: clamp(22px, 3.15vw, 60px);
 }
+.i6-shore {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  background: black;
+}
+.i6-shore::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 88%;
+  pointer-events: none;
+  background: linear-gradient(#050505, transparent);
+}
 .i6-stage {
   position: fixed;
   inset: 0;

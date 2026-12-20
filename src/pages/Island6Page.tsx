@@ -181,7 +181,7 @@ export function Island6Page({ onReady }: { onReady: () => void }) {
         </div>
       </section>
       <Suspense fallback={<div className="h-screen" />}>
-        <PortfolioSections webGL={webGL} />
+        <PortfolioSections webGL={webGL} reduced={reduced} />
       </Suspense>
     </div>
   )
